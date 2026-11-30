@@ -79,11 +79,16 @@ def main():
         st.error("원자료에서 '모든암' 합계 행을 찾지 못했습니다.")
         st.stop()
 
-    total = int(allc["발생자수"].sum())
+    overall = allc[allc["성별"].eq("남녀전체")].copy()
+    if overall.empty:
+        overall = allc[allc["성별"].isin(["남자", "여자"])].groupby(["발생연도", "연령군"], as_index=False).agg(발생자수=("발생자수", "sum"))
+        overall["성별"] = "남녀전체"
+        overall["조발생률"] = pd.NA
+    total = int(overall["발생자수"].sum())
     male = int(allc.loc[allc["성별"].eq("남자"), "발생자수"].sum())
     female = int(allc.loc[allc["성별"].eq("여자"), "발생자수"].sum())
-    latest_year = int(allc["발생연도"].max())
-    latest = allc[allc["발생연도"].eq(latest_year)]
+    latest_year = int(overall["발생연도"].max())
+    latest = overall[overall["발생연도"].eq(latest_year)]
     rate = weighted_rate(latest)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("선택 기간 누적 발생자수", f"{total:,}명")
@@ -98,17 +103,19 @@ def main():
     sex_year = sex.groupby(["발생연도", "성별"], as_index=False)["발생자수"].sum()
     if not sex_year.empty:
         st.plotly_chart(px.line(sex_year, x="발생연도", y="발생자수", color="성별", markers=True, title="연도별 남녀 발생자수"), use_container_width=True)
-        sex_latest = latest[latest["성별"].isin(["남자", "여자"])].groupby("성별", as_index=False).apply(lambda g: pd.Series({"발생자수":g["발생자수"].sum(), "조발생률":weighted_rate(g)}), include_groups=False).reset_index(drop=True)
-        st.dataframe(sex_latest, hide_index=True, use_container_width=True)
+        rows = []
+        for sex_name, group in allc[allc["발생연도"].eq(latest_year) & allc["성별"].isin(["남자", "여자"])].groupby("성별"):
+            rows.append({"성별": sex_name, "발생자수": int(group["발생자수"].sum()), "조발생률": weighted_rate(group)})
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
 
     st.subheader("2. 5세 연령대별 발생 현황")
-    age = allc.groupby(["연령군", "성별"], as_index=False)["발생자수"].sum()
+    age = allc[allc["성별"].isin(["남자", "여자"])].groupby(["연령군", "성별"], as_index=False)["발생자수"].sum()
     age["연령군"] = pd.Categorical(age["연령군"], AGE_ORDER, ordered=True)
     age = age.sort_values("연령군")
     st.plotly_chart(px.bar(age, x="연령군", y="발생자수", color="성별", barmode="group", title="연령대·성별 발생자수"), use_container_width=True)
 
     st.subheader("3. 암종별 발생 현황")
-    cancer = period[~period["암종"].astype(str).str.strip().isin(["모든암", "모든 암", "All cancers"])].copy()
+    cancer = period[(period["성별"].eq("남녀전체")) & (~period["암종"].astype(str).str.strip().isin(["모든암", "모든 암", "All cancers"]))].copy()
     cancer_rank = cancer.groupby(["암종"], as_index=False)["발생자수"].sum().sort_values("발생자수", ascending=False).head(15)
     st.plotly_chart(px.bar(cancer_rank.sort_values("발생자수"), x="발생자수", y="암종", orientation="h", title="암종별 발생자수 상위 15개"), use_container_width=True)
     st.caption("암종별 순위는 선택한 기간·연령대의 발생자수 기준입니다. 원자료의 '모든암' 합계 행은 개별 암종과 중복되므로 순위에서 제외했습니다.")
