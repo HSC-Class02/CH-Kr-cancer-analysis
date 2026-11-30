@@ -40,7 +40,7 @@ python -m pip install -r requirements.txt
 python analysis/build_analysis.py --input data/raw/cancer_incidence_1999_2023.csv
 ```
 
-스크립트는 위의 분석 CSV를 재생성합니다. 대시보드는 저장소의 gzip+Base64 압축 파일을 읽도록 구성했습니다.
+스크립트는 분석용 CSV와 대시보드에서 읽는 gzip+Base64 압축 파일을 함께 생성합니다.
 
 ## 핵심 분석 결과(2023년 기준)
 - 15~39세 전체 암 신규 발생자: **20,811명**
