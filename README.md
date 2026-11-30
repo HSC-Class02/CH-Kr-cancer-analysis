@@ -19,6 +19,7 @@
 ## 현재 저장소의 분석 데이터
 - `data/processed/youth_all_cancers_by_year_sex.csv.gz.b64`: 25개 연도·성별 전체 암 발생자수 및 청년층 통합 조발생률(근사치)
 - `data/processed/youth_all_cancers_by_age_band.csv.gz.b64`: 연도·성별·5세 연령대별 발생자수 및 조발생률
+- `data/processed/youth_cancer_type_by_year.csv.gz.b64`: 연도·성별·암종별 발생자수 및 연령가중 조발생률(근사치)
 - `data/processed/youth_cancer_type_2023.csv.gz.b64`: 2023년 성별·암종별 발생자수 및 연령가중 조발생률(근사치)
 - `data/processed/youth_cancer_type_summary_1999_2023.csv.gz.b64`: 1999~2023년 성별·암종별 누적 발생자수
 
@@ -32,7 +33,7 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-대시보드는 25년 성별 추이, 5세 연령대별 발생 현황, 2023년 암종별 순위, 25년 누적 암종별 순위를 제공합니다. [Streamlit Community Cloud](https://share.streamlit.io/)에서 저장소를 연결하고 Main file path에 `app.py`를 지정하면 배포할 수 있습니다.
+대시보드는 25년 성별 추이, 5세 연령대별 발생 현황, 2023년 암종별 순위, 암종별 연도별 발생자수·조발생률 추이, 25년 누적 암종별 순위를 제공합니다. [Streamlit Community Cloud](https://share.streamlit.io/)에서 저장소를 연결하고 Main file path에 `app.py`를 지정하면 배포할 수 있습니다.
 
 ## 원자료 재처리
 ```bash
