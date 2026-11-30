@@ -24,6 +24,17 @@
 
 원자료의 전체 37,050행을 임의로 재구성하거나 추정해 넣지 않습니다. 원본 CSV가 준비되면 아래 분석 스크립트로 청년층 자료를 생성합니다.
 
+## 대시보드 실행
+
+Streamlit 기반 인터랙티브 대시보드는 `app.py`입니다.
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+또는 [Streamlit Community Cloud](https://share.streamlit.io/)에서 이 저장소를 연결하고 Main file path에 `app.py`를 지정하면 웹 대시보드로 배포할 수 있습니다. 배포 전에 원자료 CSV를 `data/raw/cancer_incidence_1999_2023.csv` 경로에 추가해야 전체 지표와 그래프가 표시됩니다. 원자료가 없으면 대시보드에서 CSV를 직접 업로드할 수 있습니다.
+
 ## 실행 방법
 ```bash
 python -m pip install -r requirements.txt
