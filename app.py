@@ -50,14 +50,31 @@ def main():
         raw = pd.read_csv(default_path, encoding="utf-8-sig")
         source_label = "저장소 원자료"
     else:
-        st.warning("대시보드에 연결할 원자료 CSV가 아직 없습니다.")
+        st.warning("전체 25개 연도 원자료 CSV는 아직 연결되지 않았습니다. 아래는 공식 공개표에서 확인한 1999년·2023년 기초 집계만 보여주는 미리보기입니다.")
+        baseline_path = Path("data/processed/official_baseline_1999_2023.csv")
+        if baseline_path.exists():
+            b = pd.read_csv(baseline_path, encoding="utf-8-sig")
+            st.subheader("공식 공개표 기초 집계 미리보기")
+            st.caption("1999년과 2023년만 비교한 값이며, 중간 연도 추세나 암종별 순위는 포함하지 않습니다.")
+            sums = b.groupby("연도", as_index=False)["남녀전체"].sum()
+            if len(sums) >= 2:
+                first = int(sums.loc[sums["연도"].eq(sums["연도"].min()), "남녀전체"].iloc[0])
+                last = int(sums.loc[sums["연도"].eq(sums["연도"].max()), "남녀전체"].iloc[0])
+                k1, k2, k3 = st.columns(3)
+                k1.metric("1999년 15~39세", f"{first:,}명")
+                k2.metric("2023년 15~39세", f"{last:,}명")
+                k3.metric("증감", f"{last-first:+,}명", f"{(last/first-1)*100:+.1f}%")
+            st.plotly_chart(px.bar(b, x="연령군", y="남녀전체", color="연도", barmode="group", title="연령대별 암 발생자수: 1999년 vs 2023년"), use_container_width=True)
+            b23 = b[b["연도"].eq(b["연도"].max())].melt(id_vars=["연령군"], value_vars=["남자", "여자"], var_name="성별", value_name="발생자수")
+            st.plotly_chart(px.bar(b23, x="연령군", y="발생자수", color="성별", barmode="group", title="2023년 연령대·성별 발생자수"), use_container_width=True)
+            st.dataframe(b, hide_index=True, use_container_width=True)
         st.markdown("""
-        ### 데이터 연결 방법
+        ### 전체 대시보드 데이터 연결 방법
         1. [공공데이터포털 국립암센터 암발생 통계](https://www.data.go.kr/data/3039563/fileData.do)에서 CSV를 내려받습니다.
         2. 파일을 `data/raw/cancer_incidence_1999_2023.csv`로 저장하거나 왼쪽 메뉴에서 업로드합니다.
         3. CSV는 1999~2023년, 성별·암종·5세 연령군별 발생자수와 조발생률을 포함해야 합니다.
         """)
-        st.info("실제 원자료를 연결하기 전에는 수치를 임의로 채우지 않습니다.")
+        st.info("전체 원자료가 연결되면 25개 연도 성별 추이, 암종별 순위, 연령대별 발생률을 표시합니다. 실제 원자료가 없는 구간의 수치는 추정하지 않습니다.")
         st.stop()
 
     try:
