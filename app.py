@@ -22,6 +22,7 @@ annual = load("youth_all_cancers_by_year_sex.csv")
 age = load("youth_all_cancers_by_age_band.csv")
 cumulative = load("youth_cancer_type_summary_1999_2023.csv")
 latest_cancer = load("youth_cancer_type_2023.csv")
+cancer_by_year = load("youth_cancer_type_by_year.csv")
 
 st.sidebar.header("분석 조건")
 years = sorted(annual["발생연도"].unique().tolist())
@@ -82,6 +83,23 @@ with c2:
     cs=cumulative[cumulative["성별"].eq(cancer_sex)].sort_values("누적발생자수",ascending=False).head(15)
     st.plotly_chart(px.bar(cs.sort_values("누적발생자수"),x="누적발생자수",y="암종",orientation="h",
                            title="25년 누적 암종별 발생자수 상위 15개"),use_container_width=True)
+
+st.markdown("**암종별 연도 추이**")
+st.caption("연령대 필터와 별개로 15~39세 전체 연령을 합산한 값이며, 기간 필터는 적용됩니다.")
+cancer_options = sorted(cancer_by_year["암종"].unique().tolist())
+selected_cancer = st.selectbox("추이 확인 암종", cancer_options, index=0)
+cancer_trend = cancer_by_year[
+    cancer_by_year["성별"].eq(cancer_sex)
+    & cancer_by_year["암종"].eq(selected_cancer)
+    & cancer_by_year["발생연도"].between(*yrange)
+]
+ct1, ct2 = st.columns(2)
+with ct1:
+    st.plotly_chart(px.line(cancer_trend, x="발생연도", y="발생자수", markers=True,
+                            title=f"{selected_cancer} 연도별 발생자수 ({cancer_sex})"), use_container_width=True)
+with ct2:
+    st.plotly_chart(px.line(cancer_trend, x="발생연도", y="조발생률", markers=True,
+                            title=f"{selected_cancer} 연도별 조발생률 ({cancer_sex})"), use_container_width=True)
 
 st.subheader("4. 연도별 데이터 표")
 st.dataframe(annual[annual["발생연도"].between(*yrange)],hide_index=True,use_container_width=True)
