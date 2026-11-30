@@ -169,8 +169,13 @@ estimated_population = (
 )
 latest_rate = latest_total / estimated_population * 100000 if estimated_population else None
 
-male_total = int(filtered_age.loc[filtered_age["성별"].eq("남자"), "발생자수"].sum())
-female_total = int(filtered_age.loc[filtered_age["성별"].eq("여자"), "발생자수"].sum())
+sex_reference = age_data[
+    age_data["발생연도"].between(year_range[0], year_range[1])
+    & age_data["연령군"].isin(selected_ages)
+    & age_data["성별"].isin(["남자", "여자"])
+]
+male_total = int(sex_reference.loc[sex_reference["성별"].eq("남자"), "발생자수"].sum())
+female_total = int(sex_reference.loc[sex_reference["성별"].eq("여자"), "발생자수"].sum())
 female_share = female_total / (male_total + female_total) * 100 if male_total + female_total else 0
 
 
