@@ -56,6 +56,20 @@ def main() -> None:
     cancers = cancers.groupby(["발생연도", "성별", "국제질병분류", "암종", "연령군"],
                               as_index=False).agg(발생자수=("발생자수", "sum"),
                                                   조발생률=("조발생률", "first"))
+    annual_cancer_rows = []
+    for (year, sex, icd, cancer), group in cancers.groupby(
+            ["발생연도", "성별", "국제질병분류", "암종"]):
+        count = int(group["발생자수"].sum())
+        denominator = allc[(allc["발생연도"].eq(year)) & allc["성별"].eq(sex)]
+        annual_cancer_rows.append({
+            "발생연도": year, "성별": sex, "국제질병분류": icd,
+            "암종": cancer, "발생자수": count,
+            "조발생률": pooled_rate(count, denominator)
+        })
+    pd.DataFrame(annual_cancer_rows).sort_values(
+        ["발생연도", "성별", "발생자수"], ascending=[True, True, False]).to_csv(
+        out / "youth_cancer_type_by_year.csv", index=False, encoding="utf-8-sig")
+
     summary = cancers.groupby(["성별", "국제질병분류", "암종"], as_index=False).agg(
         누적발생자수=("발생자수", "sum"))
     summary.sort_values(["성별", "누적발생자수"], ascending=[True, False]).to_csv(
@@ -73,7 +87,7 @@ def main() -> None:
         ["성별", "발생자수"], ascending=[True, False]).to_csv(
         out / "youth_cancer_type_2023.csv", index=False, encoding="utf-8-sig")
 
-    # Also write the compressed assets loaded by app.py.
+    # Generate the exact compressed assets consumed by the Streamlit dashboard.
     for csv_path in out.glob("youth_*.csv"):
         compressed = gzip.compress(csv_path.read_bytes(), compresslevel=9)
         encoded = base64.b64encode(compressed).decode("ascii")
