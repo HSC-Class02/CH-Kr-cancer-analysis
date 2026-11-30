@@ -12,7 +12,7 @@
 ## 공식 통계 설명
 - 국가암정보센터: https://www.cancer.go.kr/lay1/S1T639C640/contents.do
 - KOSIS 암발생자수: https://kosis.kr/visual/nsportalStats/detailContents.do?listId=D&statJipyoId=3678&vStatJipyoId=4865
-- 2023년 국가암등록통계 연례보고서: https://www.cancer.go.kr/download.do?uuid=f88402b4-61eb-4ff9-b4f7-28ab94d53dd4.pdf
+- 2023년 국가암등록통계 연례보고서: https://www.cancer.go.kr/download.do?uuid=0dc272d6-f4a4-4080-995b-eab75819e39a.pdf
 
 ## 변수
 | 변수 | 의미 |
