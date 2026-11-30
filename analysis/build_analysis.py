@@ -2,6 +2,8 @@
 """Build 15–39-year-old cancer incidence tables from the NCC source CSV."""
 from __future__ import annotations
 import argparse
+import base64
+import gzip
 from pathlib import Path
 import pandas as pd
 
@@ -70,6 +72,12 @@ def main() -> None:
     pd.DataFrame(latest_rows).sort_values(
         ["성별", "발생자수"], ascending=[True, False]).to_csv(
         out / "youth_cancer_type_2023.csv", index=False, encoding="utf-8-sig")
+
+    # Also write the compressed assets loaded by app.py.
+    for csv_path in out.glob("youth_*.csv"):
+        compressed = gzip.compress(csv_path.read_bytes(), compresslevel=9)
+        encoded = base64.b64encode(compressed).decode("ascii")
+        (out / (csv_path.name + ".gz.b64")).write_text(encoded, encoding="ascii")
     print(f"완료: {len(youth):,}개 청년층 원자료 행 / {youth['발생연도'].nunique()}개 연도")
 if __name__ == "__main__":
     main()
