@@ -1,0 +1,31 @@
+name: Dashboard source validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile dashboard
+        run: python -m py_compile app.py analysis/build_analysis.py
+      - name: Check required dashboard data
+        run: |
+          test -s data/processed/youth_all_cancers_by_age_band.csv.gz.b64
+          test -s data/processed/youth_all_cancers_by_year_sex.csv.gz.b64
+          test -s data/processed/youth_cancer_type_2023.csv.gz.b64
+          test -s data/processed/youth_cancer_type_by_year.csv.gz.b64
+          test -s data/processed/youth_cancer_type_summary_1999_2023.csv.gz.b64
