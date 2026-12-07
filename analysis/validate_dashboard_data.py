@@ -35,7 +35,7 @@ def main() -> None:
         if not years or min(years) < 1999 or max(years) > 2023:
             raise SystemExit(f"{filename}: 발생연도 범위 오류: {min(years) if years else None}~{max(years) if years else None}")
         for row in rows:
-            if row.get("성별") not in {"남자", "여자"}:
+            if row.get("성별") not in {"남자", "여자", "남녀전체"}:
                 raise SystemExit(f"{filename}: 예상하지 못한 성별 값: {row.get('성별')!r}")
             try:
                 float(row["발생자수"])
