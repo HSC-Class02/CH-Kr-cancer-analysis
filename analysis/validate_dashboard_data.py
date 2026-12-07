@@ -11,9 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "processed"
 FILES = {
     "youth_all_cancers_by_age_band.csv.gz.b64": {"발생연도", "성별", "연령군", "발생자수", "조발생률"},
-    "youth_all_cancers_by_year_sex.csv.gz.b64": {"발생연도", "성별", "발생자수", "조발생률"},
     "youth_cancer_type_2023.csv.gz.b64": {"발생연도", "성별", "국제질병분류", "암종", "발생자수", "조발생률"},
-    "youth_cancer_type_by_year.csv.gz.b64": {"발생연도", "성별", "국제질병분류", "암종", "연령군", "발생자수", "조발생률"},
 }
 def main() -> None:
     loaded = {}
