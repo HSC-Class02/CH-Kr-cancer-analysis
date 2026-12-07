@@ -22,6 +22,10 @@ jobs:
           pip install -r requirements.txt
       - name: Compile dashboard
         run: python -m py_compile app.py analysis/build_analysis.py
+      - name: Validate dashboard JavaScript syntax
+        run: |
+          python -c "import re; s=open('dashboard.html', encoding='utf-8').read(); scripts=re.findall(r'<script>([\\s\\S]*?)</script>', s); assert scripts, 'inline dashboard script missing'; open('/tmp/dashboard.js','w',encoding='utf-8').write(scripts[-1])"
+          node --check /tmp/dashboard.js
       - name: Check required dashboard data
         run: |
           test -s data/processed/youth_all_cancers_by_age_band.csv.gz.b64
