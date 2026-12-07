@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="dashboard.html">📊 인터랙티브 대시보드</a> ·
+  <a href="dashboard-20261207.html">📊 인터랙티브 대시보드</a> ·
   <a href="index.html">🏠 프로젝트 웹페이지</a> ·
   <a href="app.py">🐍 Streamlit 앱</a>
 </p>
@@ -32,7 +32,7 @@
 
 ## 📊 대시보드 바로가기
 
-**[인터랙티브 대시보드 열기 →](dashboard.html)**
+**[인터랙티브 대시보드 열기 →](dashboard-20261207.html)**
 
 대시보드에서 기간·성별·연령대 조건을 변경하며 다음 내용을 살펴볼 수 있습니다.
 
