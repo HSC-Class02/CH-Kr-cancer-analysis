@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUTH CANCER INSIGHT | 청년층 암 발생 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#142b4a;--blue:#3678f5;--teal:#18a6a6;--coral:#f28c72;--ink:#182b45;--muted:#738198;--line:#e5eaf2;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR",Arial,sans-serif}
+header{background:linear-gradient(115deg,#142b4a,#1c426c 68%,#28718a);color:#fff;padding:34px max(24px,calc((100vw - 1240px)/2))}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#9cc2ff;font-weight:800}h1{font-size:clamp(28px,4vw,44px);margin:10px 0}header p{color:#d7e3f0;margin:0}.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tag{border:1px solid #6e8caa;border-radius:30px;padding:5px 11px;font-size:11px}
+.wrap{max-width:1240px;margin:26px auto;padding:0 20px}.toolbar,.panel,.metric{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #142b4a08}
+.toolbar{padding:17px;display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.field{display:grid;gap:6px;font-size:12px;color:var(--muted);font-weight:700}select,input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);min-width:150px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.metric{padding:18px}.metric span{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.panel{padding:20px;margin-bottom:16px;min-width:0}.panel h2{font-size:17px;margin:0 0 5px;color:var(--navy)}.desc{font-size:12px;color:var(--muted);margin:0 0 16px}.chartbox{height:310px;position:relative}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f5f7fb;color:var(--navy)}
+.status{padding:14px 16px;background:#eaf1ff;border-left:4px solid var(--blue);border-radius:9px;color:#345174;font-size:13px;margin:0 0 16px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.chartbox{height:280px}}
+@media(max-width:460px){.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">KOREA · CANCER INCIDENCE DATA</div><h1>YOUTH CANCER INSIGHT</h1><p>대한민국 청년층 암 발생 현황을 데이터로 읽다</p><div class="tags"><span class="tag">AGE 15–39</span><span class="tag">1999–2023</span><span class="tag">NATIONAL CANCER REGISTRY</span></div></header>
+<main class="wrap">
+<div class="toolbar">
+<label class="field">분석 시작 연도<select id="fromYear"></select></label>
+<label class="field">분석 종료 연도<select id="toYear"></select></label>
+<label class="field">성별<select id="sex"><option>남녀전체</option><option>남자</option><option>여자</option></select></label>
+<label class="field">연령대<select id="age"><option value="all">전체 연령대</option><option>15-19세</option><option>20-24세</option><option>25-29세</option><option>30-34세</option><option>35-39세</option></select></label>
+</div>
+<div id="status" class="status">분석 데이터를 불러오고 있습니다.</div>
+<section class="metrics">
+<div class="metric"><span>선택 기간 누적 발생자수</span><strong id="total">-</strong></div>
+<div class="metric"><span>최근 연도 발생자수</span><strong id="latest">-</strong></div>
+<div class="metric"><span>최근 연도 조발생률</span><strong id="rate">-</strong></div>
+<div class="metric"><span>분석 기간</span><strong id="period">-</strong></div>
+</section>
+<div class="grid">
+<section class="panel"><h2>연도별 암 발생 추이</h2><p class="desc">선택한 성별·연령 조건의 신규 발생자수</p><div class="chartbox"><canvas id="trend"></canvas></div></section>
+<section class="panel"><h2>연령대별 누적 발생 구성</h2><p class="desc">선택 기간 내 연령대별 발생자수 비중</p><div class="chartbox"><canvas id="ageMix"></canvas></div></section>
+</div>
+<section class="panel"><h2>성별 발생자수 비교</h2><p class="desc">남성과 여성의 연도별 발생 규모</p><div class="chartbox"><canvas id="sexChart"></canvas></div></section>
+<div class="grid">
+<section class="panel"><h2>2023년 암종별 발생 TOP 10</h2><p class="desc">청년층에서 발생한 암종별 신규 발생자수</p><div class="tablewrap"><table><thead><tr><th>순위</th><th>암종</th><th>발생자수</th></tr></thead><tbody id="cancerTable"><tr><td colspan="3">데이터 로딩 중</td></tr></tbody></table></div></section>
+<section class="panel"><h2>암종별 장기 추이</h2><p class="desc">1999~2023년 주요 암종의 발생 변화</p><div class="chartbox"><canvas id="cancerTrend"></canvas></div></section>
+</div>
+<section class="panel"><h2>데이터 안내</h2><p class="desc">분석 대상: 대한민국 15~39세 · 분석 기간: 1999~2023년 · 지표: 신규 발생자수, 조발생률(인구 10만 명당)</p><p class="desc">자료 출처: 국립암센터 중앙암등록본부 국가암등록통계. 조발생률은 연령군별 조발생률의 반올림 값으로 인구 분모를 추정해 가중 계산할 수 있으며, 이 경우 근사치입니다.</p></section>
+</main><footer>YOUTH CANCER INSIGHT · Data visualization project</footer>
+<script>
+const base='data/processed/';
+const files={age:'youth_all_cancers_by_age_band.csv.gz.b64',annual:'youth_all_cancers_by_year_sex.csv.gz.b64',cancer:'youth_cancer_type_by_year.csv.gz.b64',latest:'youth_cancer_type_2023.csv.gz.b64'};
+let DATA={}, charts={};
+function parseCSV(s){const rows=[];let row=[],v='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}const h=rows.shift()||[];return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??'']))).map?rowsToObjects(h,rows):[]}
+function rowsToObjects(h,rs){return rs.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))}
+async function load(name){const res=await fetch(base+files[name]);if(!res.ok)throw Error('파일을 불러올 수 없습니다: '+files[name]);const b64=(await res.text()).trim();const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));const txt=await new Response(stream).text();return parseCSV(txt)}
+const num=(x)=>Number(String(x??'').replaceAll(',',''))||0, fmt=(n)=>Math.round(n).toLocaleString('ko-KR');
+function chart(id,type,data,opts={}){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},...opts}})}
+function refresh(){const from=+document.getElementById('fromYear').value,to=+document.getElementById('toYear').value,sex=document.getElementById('sex').value,age=document.getElementById('age').value;
+const rows=DATA.age.filter(r=>num(r.발생연도)>=from&&num(r.발생연도)<=to&&(sex==='남녀전체'?r.성별==='남녀전체':r.성별===sex)&&(age==='all'||r.연령군===age));
+const years=[...new Set(rows.map(r=>num(r.발생연도)))].sort((a,b)=>a-b);const byYear=years.map(y=>rows.filter(r=>num(r.발생연도)===y).reduce((s,r)=>s+num(r.발생자수),0));const total=byYear.reduce((a,b)=>a+b,0),last=years.at(-1),lastRows=rows.filter(r=>num(r.발생연도)===last);
+document.getElementById('total').textContent=fmt(total)+'명';document.getElementById('latest').textContent=fmt(byYear.at(-1)||0)+'명';document.getElementById('period').textContent=years.length?years[0]+'–'+last:'자료 없음';
+const pop=lastRows.reduce((s,r)=>s+(num(r.조발생률)>0?num(r.발생자수)/num(r.조발생률)*100000:0),0);const cases=lastRows.reduce((s,r)=>s+num(r.발생자수),0);document.getElementById('rate').textContent=pop?((cases/pop)*100000).toFixed(1):'산출 불가';
+chart('trend','line',{labels:years,datasets:[{label:'발생자수',data:byYear,borderColor:'#3678f5',backgroundColor:'#3678f522',fill:true,tension:.25}]});
+const ageNames=['15-19세','20-24세','25-29세','30-34세','35-39세'];const ageVals=ageNames.map(a=>rows.filter(r=>r.연령군===a).reduce((s,r)=>s+num(r.발생자수),0));chart('ageMix','doughnut',{labels:ageNames,datasets:[{data:ageVals,backgroundColor:['#3678f5','#18a6a6','#8ea8d4','#f28c72','#b9c7d9'],borderWidth:2}]});
+const sexRows=DATA.age.filter(r=>num(r.발생연도)>=from&&num(r.발생연도)<=to&&(age==='all'||r.연령군===age)&&['남자','여자'].includes(r.성별));const sx=['남자','여자'];chart('sexChart','line',{labels:years,datasets:sx.map((s,i)=>({label:s,data:years.map(y=>sexRows.filter(r=>num(r.발생연도)===y&&r.성별===s).reduce((a,r)=>a+num(r.발생자수),0)),borderColor:i?'#f28c72':'#3678f5',tension:.25}))});
+const cr=DATA.latest.filter(r=>(sex==='남녀전체'||r.성별===sex));const agg={};cr.forEach(r=>{if(!/모든\s*암|전체|all cancers/i.test(r.암종||''))agg[r.암종]=(agg[r.암종]||0)+num(r.발생자수)});const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,10);document.getElementById('cancerTable').innerHTML=top.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td>'+fmt(r[1])+'명</td></tr>').join('')||'<tr><td colspan="3">데이터 없음</td></tr>';
+const yearly=DATA.cancer.filter(r=>num(r.발생연도)>=from&&num(r.발생연도)<=to&&(sex==='남녀전체'||r.성별===sex));const cancerNames=top.slice(0,5).map(x=>x[0]);chart('cancerTrend','line',{labels:years,datasets:cancerNames.map((name,i)=>({label:name,data:years.map(y=>yearly.filter(r=>num(r.발생연도)===y&&r.암종===name).reduce((s,r)=>s+num(r.발생자수),0)),borderColor:['#3678f5','#18a6a6','#f28c72','#8ea8d4','#9b8acb'][i],tension:.25}))});
+}
+(async()=>{try{const names=Object.keys(files);const vals=await Promise.all(names.map(load));names.forEach((n,i)=>DATA[n]=vals[i]);const years=[...new Set(DATA.age.map(r=>num(r.발생연도)))].filter(Boolean).sort((a,b)=>a-b);for(const id of ['fromYear','toYear']){const el=document.getElementById(id);years.forEach(y=>el.add(new Option(y,y)));el.value=id==='fromYear'?years[0]:years.at(-1)};['fromYear','toYear','sex','age'].forEach(id=>document.getElementById(id).addEventListener('change',refresh));document.getElementById('status').textContent='데이터 '+fmt(DATA.age.length)+'행을 불러왔습니다. 조건을 선택해 청년층 암 발생 현황을 탐색할 수 있습니다.';refresh()}catch(e){document.getElementById('status').textContent='데이터 로딩 오류: '+e.message+' · GitHub Pages 배포 설정과 데이터 경로를 확인해 주세요.';console.error(e)}})();
+</script></body></html>
