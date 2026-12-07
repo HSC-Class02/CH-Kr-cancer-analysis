@@ -91,7 +91,8 @@ function refresh(){
  const from=Number(document.getElementById('fromYear').value),to=Number(document.getElementById('toYear').value);
  const sex=document.getElementById('sex').value,age=document.getElementById('age').value;
  if(from>to){setStatus('시작 연도는 종료 연도보다 늦을 수 없습니다.',true);return;}
- const selected=rowsForSex(DATA.age.filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age)),sex);
+ const ageRows=DATA.age.filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age));
+ const selected=rowsForSex(ageRows,sex);
  const years=[...new Set(selected.map(row=>num(row.발생연도)))].sort((a,b)=>a-b);
  const annual=years.map(year=>sum(selected.filter(row=>num(row.발생연도)===year)));
  const total=sum(selected),latestYear=years.at(-1),latestRows=selected.filter(row=>num(row.발생연도)===latestYear);
@@ -106,25 +107,17 @@ function refresh(){
  draw('ageMix','doughnut',{labels:ageNames,datasets:[{data:ageValues,backgroundColor:['#3678f5','#18a6a6','#8ea8d4','#f28c72','#b9c7d9'],borderWidth:2}]});
  const sexRows=DATA.age.filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age)&&['남자','여자'].includes(row.성별));
  draw('sexChart','line',{labels:years,datasets:[{label:'남자',data:years.map(year=>sum(sexRows.filter(row=>num(row.발생연도)===year&&row.성별==='남자'))),borderColor:'#3678f5',tension:.25},{label:'여자',data:years.map(year=>sum(sexRows.filter(row=>num(row.발생연도)===year&&row.성별==='여자'))),borderColor:'#f28c72',tension:.25}]});
- const latestCancer=DATA.latest.filter(row=>sex==='all'||row.성별===sex);
- const latestYearCancer=latestCancer.filter(row=>num(row.발생연도)===Math.max(...latestCancer.map(row=>num(row.발생연도))));
- const cancerTotals={};latestYearCancer.forEach(row=>{if(!/모든\s*암|전체|all cancers/i.test(row.암종||''))cancerTotals[row.암종]=(cancerTotals[row.암종]||0)+num(row.발생자수);});
+ const latestCancer=rowsForSex(DATA.latest,sex).filter(row=>!/(모든\\s*암|전체|all cancers)/i.test(row.암종||''));
+ const cancerTotals={};latestCancer.forEach(row=>{cancerTotals[row.암종]=(cancerTotals[row.암종]||0)+num(row.발생자수);});
  const top=Object.entries(cancerTotals).sort((a,b)=>b[1]-a[1]).slice(0,10);
- document.getElementById('cancerCaption').textContent='2023년 기준 · 선택 성별·연령대';
+ document.getElementById('cancerCaption').textContent='2023년 기준 · 15~39세 · 선택 성별 (암종 자료는 연령대 통합)';
  document.getElementById('cancerTable').innerHTML=top.length?top.map((row,index)=>'<tr><td>'+(index+1)+'</td><td>'+row[0]+'</td><td>'+fmt(row[1])+'명</td></tr>').join(''):'<tr><td colspan="3">해당 조건의 암종 자료가 없습니다.</td></tr>';
- const cancerRows=rowsForSex((DATA.cancer||[]).filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age)),sex);
- const cancerAgg={};cancerRows.forEach(row=>{if(!/모든\s*암|전체|all cancers/i.test(row.암종||''))cancerAgg[row.암종]=(cancerAgg[row.암종]||0)+num(row.발생자수);});
- const major=Object.entries(cancerAgg).sort((a,b)=>b[1]-a[1]).slice(0,5).map(row=>row[0]);
- const palette=['#3678f5','#18a6a6','#f28c72','#8ea8d4','#9b8acb'];
- const trendNotice=document.getElementById('cancerTrendStatus');
- if(cancerRows.length){
-  trendNotice.hidden=true;
-  draw('cancerTrend','line',{labels:years,datasets:major.map((name,index)=>({label:name,data:years.map(year=>sum(cancerRows.filter(row=>num(row.발생연도)===year&&row.암종===name))),borderColor:palette[index],tension:.25,pointRadius:1}))});
- }else{
-  if(charts.cancerTrend){charts.cancerTrend.destroy();delete charts.cancerTrend;}
-  trendNotice.textContent='암종별 장기 추이 데이터를 읽지 못했습니다. 저장소의 youth_cancer_type_by_year.csv.gz.b64 파일을 확인해 주세요.';
-  trendNotice.hidden=false;
- }
+ const palette=['#3678f5','#18a6a6','#f28c72','#8ea8d4','#9b8acb','#6ca5b8','#e6b35a','#8493a8'];
+ const sorted=Object.entries(cancerTotals).sort((a,b)=>b[1]-a[1]);
+ const chartTop=sorted.slice(0,7),other=sorted.slice(7).reduce((acc,row)=>acc+row[1],0);
+ const labels=chartTop.map(row=>row[0]),values=chartTop.map(row=>row[1]);
+ if(other>0){labels.push('기타');values.push(other);}
+ draw('cancerTrend','doughnut',{labels,datasets:[{data:values,backgroundColor:palette,borderWidth:2}]});
  setStatus('필수 데이터 '+fmt(DATA.age.length+DATA.latest.length)+'행을 정상적으로 불러왔습니다. 필터를 변경하면 그래프와 표가 함께 갱신됩니다.');
 }
 (async()=>{
