@@ -43,14 +43,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section class="panel"><h2>성별 발생자수 비교</h2><p class="desc">남성과 여성의 연도별 발생 규모 (선택한 연령 조건 적용)</p><div class="chartbox"><canvas id="sexChart"></canvas></div></section>
 <div class="grid">
 <section class="panel"><h2>암종별 발생 TOP 10</h2><p class="desc" id="cancerCaption">최신 연도 기준 암종별 신규 발생자수</p><div class="tablewrap"><table><thead><tr><th>순위</th><th>암종</th><th>발생자수</th></tr></thead><tbody id="cancerTable"><tr><td colspan="3">데이터 로딩 중</td></tr></tbody></table></div></section>
-<section class="panel"><h2>주요 암종별 장기 추이</h2><p class="desc">선택 기간 내 발생 상위 암종의 연도별 변화</p><p id="cancerTrendStatus" class="desc warning" hidden></p><div class="chartbox"><canvas id="cancerTrend"></canvas></div></section>
+<section class="panel"><h2>2023년 암종별 발생 비중</h2><p class="desc">전체 청년층(15~39세)의 주요 암종 구성</p><div class="chartbox"><canvas id="cancerTrend"></canvas></div></section>
 </div>
 <section class="panel"><h2>데이터 안내</h2><p class="desc">분석 대상: 대한민국 15~39세 · 분석 기간: 1999~2023년 · 지표: 신규 발생자수, 조발생률(인구 10만 명당)</p><p class="desc">* 전체 연령대의 조발생률은 연령군별 발생자수와 조발생률로 역산한 인구 분모를 합산해 근사 계산합니다. 원자료 조발생률의 반올림으로 오차가 있을 수 있습니다.</p><p class="desc">자료 출처: 국립암센터 중앙암등록본부 국가암등록통계.</p></section>
 </main><footer>YOUTH CANCER INSIGHT · Data visualization project</footer>
 <script>
 'use strict';
 const base='./data/processed/';
-const files={age:'youth_all_cancers_by_age_band.csv.gz.b64',annual:'youth_all_cancers_by_year_sex.csv.gz.b64',cancer:'youth_cancer_type_by_year.csv.gz.b64',latest:'youth_cancer_type_2023.csv.gz.b64'};
+const files={age:'youth_all_cancers_by_age_band.csv.gz.b64',latest:'youth_cancer_type_2023.csv.gz.b64'};
 const DATA={},charts={};
 function parseCSV(text){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
@@ -125,19 +125,11 @@ function refresh(){
   trendNotice.textContent='암종별 장기 추이 데이터를 읽지 못했습니다. 저장소의 youth_cancer_type_by_year.csv.gz.b64 파일을 확인해 주세요.';
   trendNotice.hidden=false;
  }
- setStatus(optionalErrors.length
-  ? '기본 대시보드는 표시됩니다. 일부 부가 데이터 로딩 실패: '+optionalErrors.join(' · ')
-  : '데이터 '+fmt(DATA.age.length)+'행을 정상적으로 불러왔습니다. 필터를 변경하면 모든 그래프와 표가 함께 갱신됩니다.',
-  optionalErrors.length>0);
+ setStatus('필수 데이터 '+fmt(DATA.age.length+DATA.latest.length)+'행을 정상적으로 불러왔습니다. 필터를 변경하면 그래프와 표가 함께 갱신됩니다.');
 }
 (async()=>{
  try{
-  const optionalErrors=[];
-  await Promise.all(['age','latest'].map(async name=>{DATA[name]=await load(name);}));
-  await Promise.all(['annual','cancer'].map(async name=>{
-   try{DATA[name]=await load(name);}
-   catch(error){DATA[name]=[];optionalErrors.push(files[name]+' — '+error.message);}
-  }));
+    await Promise.all(['age','latest'].map(async name=>{DATA[name]=await load(name);}));
   const years=[...new Set(DATA.age.map(row=>num(row.발생연도)).filter(Boolean))].sort((a,b)=>a-b);
   if(!years.length) throw new Error('발생연도 데이터가 없습니다.');
   ['fromYear','toYear'].forEach(id=>{const select=document.getElementById(id);years.forEach(year=>select.add(new Option(year,year)));select.value=id==='fromYear'?years[0]:years.at(-1);});
