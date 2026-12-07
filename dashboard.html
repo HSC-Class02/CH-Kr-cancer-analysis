@@ -76,6 +76,11 @@ const num=value=>{const n=Number(String(value??'').replaceAll(',',''));return Nu
 const fmt=value=>Math.round(value).toLocaleString('ko-KR');
 const sum=(rows,key='발생자수')=>rows.reduce((total,row)=>total+num(row[key]),0);
 const inPeriod=(row,from,to)=>num(row.발생연도)>=from&&num(row.발생연도)<=to;
+function rowsForSex(rows,sex){
+ if(sex!=='all') return rows.filter(row=>row.성별===sex);
+ const totalRows=rows.filter(row=>row.성별==='남녀전체');
+ return totalRows.length?totalRows:rows.filter(row=>row.성별==='남자'||row.성별==='여자');
+}
 function draw(id,type,data,extra={}){
  if(charts[id]) charts[id].destroy();
  const canvas=document.getElementById(id);
@@ -86,7 +91,7 @@ function refresh(){
  const from=Number(document.getElementById('fromYear').value),to=Number(document.getElementById('toYear').value);
  const sex=document.getElementById('sex').value,age=document.getElementById('age').value;
  if(from>to){setStatus('시작 연도는 종료 연도보다 늦을 수 없습니다.',true);return;}
- const selected=DATA.age.filter(row=>inPeriod(row,from,to)&&(sex==='all'||row.성별===sex)&&(age==='all'||row.연령군===age));
+ const selected=rowsForSex(DATA.age.filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age)),sex);
  const years=[...new Set(selected.map(row=>num(row.발생연도)))].sort((a,b)=>a-b);
  const annual=years.map(year=>sum(selected.filter(row=>num(row.발생연도)===year)));
  const total=sum(selected),latestYear=years.at(-1),latestRows=selected.filter(row=>num(row.발생연도)===latestYear);
@@ -105,9 +110,9 @@ function refresh(){
  const latestYearCancer=latestCancer.filter(row=>num(row.발생연도)===Math.max(...latestCancer.map(row=>num(row.발생연도))));
  const cancerTotals={};latestYearCancer.forEach(row=>{if(!/모든\s*암|전체|all cancers/i.test(row.암종||''))cancerTotals[row.암종]=(cancerTotals[row.암종]||0)+num(row.발생자수);});
  const top=Object.entries(cancerTotals).sort((a,b)=>b[1]-a[1]).slice(0,10);
- document.getElementById('cancerCaption').textContent=(latestYearCancer[0]?.발생연도||'최신')+'년 기준 · 선택 성별';
+ document.getElementById('cancerCaption').textContent='2023년 기준 · 선택 성별·연령대';
  document.getElementById('cancerTable').innerHTML=top.length?top.map((row,index)=>'<tr><td>'+(index+1)+'</td><td>'+row[0]+'</td><td>'+fmt(row[1])+'명</td></tr>').join(''):'<tr><td colspan="3">해당 조건의 암종 자료가 없습니다.</td></tr>';
- const cancerRows=(DATA.cancer||[]).filter(row=>inPeriod(row,from,to)&&(sex==='all'||row.성별===sex));
+ const cancerRows=rowsForSex((DATA.cancer||[]).filter(row=>inPeriod(row,from,to)&&(age==='all'||row.연령군===age)),sex);
  const cancerAgg={};cancerRows.forEach(row=>{if(!/모든\s*암|전체|all cancers/i.test(row.암종||''))cancerAgg[row.암종]=(cancerAgg[row.암종]||0)+num(row.발생자수);});
  const major=Object.entries(cancerAgg).sort((a,b)=>b[1]-a[1]).slice(0,5).map(row=>row[0]);
  const palette=['#3678f5','#18a6a6','#f28c72','#8ea8d4','#9b8acb'];
